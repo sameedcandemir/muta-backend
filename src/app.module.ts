@@ -6,7 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { OrdersModule } from './orders/orders.module';
 import { UsersModule } from './users/users.module'; 
 import { PrismaModule } from './prisma/prisma.module'; 
-import { CloudinaryModule } from './cloudinary/cloudinary.module'; 
+import { ImagekitModule } from './imagekit/imagekit.module';
 import { AccountingModule } from './accounting/accounting.module';
 
 @Module({
@@ -16,7 +16,7 @@ import { AccountingModule } from './accounting/accounting.module';
     AuthModule,       // Giriş ve yetkilendirme
     OrdersModule,     // Sipariş işlemleri
     UsersModule,      // Müşteri kayıt ve sorgulama
-    CloudinaryModule, // Resimlerin Cloudinary'e gitmesi için eklendi
+    ImagekitModule,   // Ürün fotoğrafları ImageKit'e yüklenir
     AccountingModule,
   ],
   controllers: [AppController], // 👈 İŞTE 404 HATASINI ÇÖZEN SATIR! Kapıyı açtık.

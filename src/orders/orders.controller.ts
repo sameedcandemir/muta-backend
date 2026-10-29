@@ -92,8 +92,11 @@ export class OrdersController {
         }
 
         if (dbPath) {
-          if (dbPath.startsWith('http')) { 
-            imgUrl = dbPath;
+          if (dbPath.startsWith('http')) {
+            // ImageKit fotoğrafı fişte küçültülmüş JPG olarak istenir (kota ve hız için)
+            imgUrl = dbPath.includes('ik.imagekit.io') && !dbPath.includes('tr=') && !dbPath.includes('/tr:')
+              ? `${dbPath}${dbPath.includes('?') ? '&' : '?'}tr=w-1000,f-jpg`
+              : dbPath;
           } else {
             dbPath = dbPath.replace(/\\/g, '/');
             if (!dbPath.includes('uploads')) dbPath = `uploads/${dbPath}`;

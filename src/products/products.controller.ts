@@ -1,16 +1,16 @@
 import { Controller, Get, Post, Body, UseInterceptors, UploadedFiles, Delete, Param, Patch, BadRequestException } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { ProductsService } from './products.service';
-import { CloudinaryService } from '../cloudinary/cloudinary.service';
+import { ImagekitService } from '../imagekit/imagekit.service';
 
 @Controller('products')
 export class ProductsController {
   constructor(
     private readonly productsService: ProductsService,
-    private readonly cloudinary: CloudinaryService 
+    private readonly imagekit: ImagekitService,
   ) {}
 
-  // Renk varyasyonlarini ve 5'er fotografini isler. Yeni dosyalar Cloudinary'e yuklenir,
+  // Renk varyasyonlarini ve 5'er fotografini isler. Yeni dosyalar ImageKit'e yuklenir,
   // dosya gelmeyen slotlarda (duzenleme modu) mevcut fotograf URL'si korunur.
   private async buildColorsData(colorsJson: string, files: Array<Express.Multer.File> = []) {
     let parsedColors: any[] = [];
@@ -35,10 +35,9 @@ export class ProductsController {
         const existingUrl = colorInfo[`image${j}`];
         if (file) {
           try {
-            const upload = await this.cloudinary.uploadImage(file);
-            imageUrls[j - 1] = upload.secure_url;
+            imageUrls[j - 1] = await this.imagekit.uploadImage(file);
           } catch (error: any) {
-            console.error('❌ MUTA CLOUDINARY HATASI:', error?.message || error);
+            console.error('❌ MUTA FOTOĞRAF YÜKLEME HATASI:', error?.message || error);
             throw new BadRequestException('Fotoğraf yüklenemedi. Lütfen tekrar deneyin.');
           }
         } else if (typeof existingUrl === 'string' && existingUrl.trim() !== '') {

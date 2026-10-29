@@ -29,7 +29,7 @@ async function bootstrap() {
   console.log('🚀 MUTA BACKEND SİSTEMİ ATEŞLENDİ');
   console.log(`📡 Servis Portu: ${port}`);
   console.log(`📂 Veritabanı Modu: PostgreSQL (Neon)`);
-  console.log('📸 Dosya Sunucusu: Cloudinary & Yerel Aktif');
+  console.log('📸 Dosya Sunucusu: ImageKit');
   console.log('🛠️ Geliştirici: Candemir Yazılım');
   console.log('-------------------------------------------\n');
   

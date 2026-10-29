@@ -14,9 +14,5 @@ services:
         value: "20"
       - key: DATABASE_URL
         sync: false
-      - key: CLOUDINARY_CLOUD_NAME
-        sync: false
-      - key: CLOUDINARY_API_KEY
-        sync: false
-      - key: CLOUDINARY_API_SECRET
+      - key: IMAGEKIT_PRIVATE_KEY
         sync: false
