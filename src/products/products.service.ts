@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { retryRead } from '../prisma/retry-read';
 
 // Stok adedi: bos birakilirsa stok takibi yapilmaz (null); undefined = degistirme.
 const parseStockQuantity = (value: unknown): number | null | undefined => {
@@ -42,12 +43,12 @@ export class ProductsService {
     try {
       console.log('📡 MUTA SİSTEMİ: Ürün listesi talebi alındı.');
       
-      return await this.prisma.product.findMany({
+      return await retryRead('Ürünler', () => this.prisma.product.findMany({
         orderBy: { createdAt: 'desc' },
         include: { 
           colors: true 
         }
-      });
+      }));
     } catch (error: any) {
       console.error('❌ MUTA VERİTABANI HATASI (Listeleme):', error.message);
       throw error;

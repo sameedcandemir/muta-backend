@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from './prisma/prisma.service';
+import { retryRead } from './prisma/retry-read';
 
 @Injectable()
 export class AppService {
@@ -19,11 +20,11 @@ export class AppService {
   }
 
   async getCategories() {
-    return this.prisma.category.findMany({
+    return retryRead('Kategoriler', () => this.prisma.category.findMany({
       orderBy: { 
         createdAt: 'asc' 
       },
-    });
+    }));
   }
 
   async addCategory(data: { title: string; keyword: string }) {
