@@ -16,3 +16,6 @@ services:
         sync: false
       - key: IMAGEKIT_PRIVATE_KEY
         sync: false
+      # Yonetici panelinden bildirim gonderme sifresi
+      - key: NOTIFY_ADMIN_KEY
+        sync: false

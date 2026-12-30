@@ -125,3 +125,25 @@ model Category {
   keyword   String   @unique
   createdAt DateTime @default(now())
 }
+
+// Bildirim izni veren cihazlar (Expo push adresi). Kisisel bilgi tutulmaz; dil, bildirimin hangi dilde gidecegini belirler.
+model PushToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  language  String   @default("tr")
+  platform  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Gonderilen bildirimlerin gecmisi (type: MANUAL | PRODUCT)
+model NotificationLog {
+  id          Int      @id @default(autoincrement())
+  type        String
+  title       String
+  body        String
+  productId   Int?
+  sentCount   Int      @default(0)
+  failedCount Int      @default(0)
+  createdAt   DateTime @default(now())
+}

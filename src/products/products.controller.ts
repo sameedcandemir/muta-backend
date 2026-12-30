@@ -1,14 +1,31 @@
-import { Controller, Get, Post, Body, UseInterceptors, UploadedFiles, Delete, Param, Patch, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseInterceptors, UploadedFiles, Delete, Param, Patch, BadRequestException, Headers, Ip } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { ProductsService } from './products.service';
 import { ImagekitService } from '../imagekit/imagekit.service';
+import { AdminKeyService } from '../notifications/admin-key.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Controller('products')
 export class ProductsController {
   constructor(
     private readonly productsService: ProductsService,
     private readonly imagekit: ImagekitService,
+    private readonly notifications: NotificationsService,
+    private readonly adminKey: AdminKeyService,
   ) {}
+
+  // Bildirim yalnizca yonetici istediyse (notify) ve bildirim sifresi dogruysa gider.
+  // Buradaki hicbir hata urun kaydini bozmaz; sonucu uygulama ekranda gosterir.
+  private async notifyNewProduct(product: any, notify: unknown, key: string | undefined, ip: string) {
+    if (String(notify) !== 'true') return null;
+    try {
+      this.adminKey.assertValid(key, ip);
+      return { success: true, ...(await this.notifications.notifyNewProduct(product)) };
+    } catch (error: any) {
+      console.error('❌ MUTA BİLDİRİM HATASI (Yeni ürün):', error?.message || error);
+      return { success: false, message: error?.getStatus ? error.message : 'Bildirim gönderilemedi.' };
+    }
+  }
 
   // Renk varyasyonlarini ve 5'er fotografini isler. Yeni dosyalar ImageKit'e yuklenir,
   // dosya gelmeyen slotlarda (duzenleme modu) mevcut fotograf URL'si korunur.
@@ -72,7 +89,9 @@ export class ProductsController {
   @UseInterceptors(AnyFilesInterceptor()) 
   async createProduct(
     @UploadedFiles() files: Array<Express.Multer.File>,
-    @Body() body: any
+    @Body() body: any,
+    @Headers('x-admin-key') adminKey: string | undefined,
+    @Ip() ip: string,
   ) {
     console.log(`📱 MUTA SİSTEMİ: Varyasyonlu yeni ürün işleniyor -> ${body.productCode}`);
 
@@ -96,7 +115,8 @@ export class ProductsController {
     
     return {
       message: 'Ürün ve renk varyasyonları MUTA veritabanına başarıyla işlendi.',
-      data: newProduct
+      data: newProduct,
+      notification: await this.notifyNewProduct(newProduct, body.notify, adminKey, ip),
     };
   }
 

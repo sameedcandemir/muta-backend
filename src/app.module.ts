@@ -8,6 +8,7 @@ import { UsersModule } from './users/users.module';
 import { PrismaModule } from './prisma/prisma.module'; 
 import { ImagekitModule } from './imagekit/imagekit.module';
 import { AccountingModule } from './accounting/accounting.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AccountingModule } from './accounting/accounting.module';
     UsersModule,      // Müşteri kayıt ve sorgulama
     ImagekitModule,   // Ürün fotoğrafları ImageKit'e yüklenir
     AccountingModule,
+    NotificationsModule, // Anlik bildirimler (Expo Push)
   ],
   controllers: [AppController], // 👈 İŞTE 404 HATASINI ÇÖZEN SATIR! Kapıyı açtık.
   providers: [AppService],      // 👈 İşçimizin görevlerini resmi olarak başlattık.
